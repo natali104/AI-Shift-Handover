@@ -1,6 +1,6 @@
 # Architecture
 
-The repository contains two things: a **concept** for an enterprise AI platform (Hyatt Intelligence Hub) and a **runnable simulation** of its agent (CareLink). This document describes both, and states clearly where the simulation stands in for production components.
+The repository contains two things: a **concept** for an AI platform for hospitality operations (CareLink Operations Hub) and a **runnable simulation** of its agent (CareLink). This document describes both, and states clearly where the simulation stands in for production components.
 
 ## 1. Target architecture (concept)
 

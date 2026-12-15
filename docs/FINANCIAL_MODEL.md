@@ -1,6 +1,6 @@
 # Financial model
 
-An illustrative five-driver ROI model for a pilot hotel, plus the economics of scaling to a second wave of hotels. **All inputs are assumptions** chosen to demonstrate the method; they are not Hyatt data and not a forecast. The same model runs in `assets/js/engine/roi.js` and is unit-tested against the figures below.
+An illustrative five-driver ROI model for a pilot hotel, plus the economics of scaling to a second wave of hotels. **All inputs are assumptions** chosen to demonstrate the method; they are not data from any hotel or hotel group, and not a forecast. The same model runs in `assets/js/engine/roi.js` and is unit-tested against the figures below.
 
 ## Why five drivers
 

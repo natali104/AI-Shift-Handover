@@ -1,4 +1,4 @@
-# AI Shift Handover — Hyatt Intelligence Hub & the CareLink agent
+# AI Shift Handover — CareLink, an AI agent concept for hospitality operations
 
 [![CI](https://github.com/natali104/AI-Shift-Handover/actions/workflows/ci.yml/badge.svg)](https://github.com/natali104/AI-Shift-Handover/actions/workflows/ci.yml)
 [![Live demo](https://img.shields.io/badge/live%20demo-GitHub%20Pages-b58b4b)](https://natali104.github.io/AI-Shift-Handover/)
@@ -6,7 +6,7 @@
 ![Dependencies](https://img.shields.io/badge/dependencies-none-39765e)
 
 An AI platform and an AI agent that stop information from getting lost between hotel shifts, departments and channels.
-Academic course project for *AI Strategy* — a **concept with fictional data**, not an official Hyatt initiative.
+Academic course project for *AI Strategy* — a **concept with fictional data**, not affiliated with or endorsed by any hotel group.
 
 ### ▶ [Open the live demo](https://natali104.github.io/AI-Shift-Handover/) · [CareLink agent (full screen)](https://natali104.github.io/AI-Shift-Handover/agent.html)
 
@@ -25,7 +25,7 @@ In a hotel, information does not flow through one system. It flows through **8�
 
 | | |
 |---|---|
-| **Hyatt Intelligence Hub** | The platform: an AI coordination layer on top of existing hotel systems (PMS, CRM, task systems). It does not replace them. |
+| **CareLink Operations Hub** | The platform: an AI coordination layer on top of existing hotel systems (PMS, CRM, task systems). It does not replace them. |
 | **CareLink** | The agent: listens to approved channels, merges messages into one live record per case, prioritises, assigns an owner **and the shift that follows up**, and suggests decisions to the manager. |
 
 Guiding principles: **zero extra input** for staff · **never invent a status** · **human approval** for anything that affects the guest or money · **the agent tracks tasks, not people**.
@@ -118,7 +118,7 @@ npm test
 ## Limitations
 
 * The "AI" in the demo is **rule-based**; it does not call a language model.
-* All names, rooms, figures and messages are fictional. There is no connection to real Hyatt systems or data.
+* All names, rooms, figures and messages are fictional. There is no connection to the real systems or data of any hotel group.
 * Costs, KPIs and benefits are assumptions that need a measured baseline before any real decision.
 * A real deployment needs integration work, a security and privacy review (including GDPR Art. 9 for health data) and consultation with employee representatives.
 

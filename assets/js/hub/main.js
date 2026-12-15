@@ -1,5 +1,5 @@
 /**
- * main.js — Hyatt Intelligence Hub dashboard (sample data, local state only).
+ * main.js — CareLink Operations Hub dashboard (sample data, local state only).
  * The ROI tab uses the same model as the unit-tested engine/roi.js.
  */
 (function () {

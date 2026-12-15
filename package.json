@@ -1,7 +1,7 @@
 {
   "name": "ai-shift-handover",
   "version": "1.0.0",
-  "description": "Hyatt Intelligence Hub and the CareLink AI agent — concept demo for shift handover in hotels.",
+  "description": "CareLink Operations Hub and the CareLink AI agent — concept demo for shift handover in hotels.",
   "license": "MIT",
   "private": true,
   "scripts": {
