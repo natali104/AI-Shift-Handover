@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="bg"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hyatt CareLink — AI агент за непрекъснатост на грижата (демо)</title>
+<style>
+:root{--navy:#14283d;--blue:#315b78;--ink:#1d2b38;--muted:#687887;--line:#dce4ea;--bg:#eef2f5;--white:#fff;--gold:#b58b4b;--green:#39765e;--red:#a34c48;--amber:#a8741f;--p1:#a34c48;--p2:#c07b1c;--p3:#315b78;--p4:#6f8a7c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font:13px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,#13283d,#294d68);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.brand small{display:block;font-size:10px;letter-spacing:2px;color:#d5c29e;font-weight:700}
+.brand b{font-size:19px;letter-spacing:-.3px}
+.brand span{display:block;font-size:12px;color:#cfdbe5}
+.clock{margin-left:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.time{font:700 26px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:1px}
+.shift{border:1px solid #8aa1b4;border-radius:20px;padding:4px 10px;font-size:12px}
+.ctrl button,.ctrl select{border:0;border-radius:7px;padding:7px 11px;font:inherit;font-weight:650;cursor:pointer;background:#2d4f6a;color:#fff}
+.ctrl button.primary{background:var(--gold);color:#1b1306}
+.ctrl label{font-size:11px;color:#cfdbe5;display:flex;align-items:center;gap:4px}
+.ctrl{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;padding:12px 20px 0}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+.kpi small{color:var(--muted);font-size:11px;display:block}
+.kpi strong{font-size:21px;color:var(--navy)}
+.kpi em{font-style:normal;font-size:11px;color:var(--muted)}
+main{display:grid;grid-template-columns:minmax(280px,1fr) minmax(320px,1.15fr) minmax(330px,1.25fr);gap:12px;padding:12px 20px}
+.col{background:#fff;border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;min-height:0;height:calc(100vh - 205px);min-height:520px}
+.col h2{font-size:13px;margin:0;padding:11px 14px;border-bottom:1px solid var(--line);color:var(--navy);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.col h2 small{font-weight:500;color:var(--muted);font-size:11px}
+.scroll{overflow:auto;padding:10px 12px;flex:1}
+.ev{border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:8px;padding:8px 10px;margin-bottom:8px;background:#fbfcfd;animation:pop .35s ease}
+.ev.sel{outline:2px solid var(--gold)}
+.ev .meta{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);gap:6px}
+.ev .ch{font-weight:700;color:var(--blue)}
+.ev p{margin:4px 0 0}
+.ev.agent{border-left-color:var(--gold);background:#fffaf1}
+@keyframes pop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.composer{border-top:1px solid var(--line);padding:10px 12px;background:#f7fafb;border-radius:0 0 12px 12px}
+.composer select,.composer textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:7px;padding:7px;background:#fff}
+.composer textarea{height:58px;resize:vertical;margin-top:6px}
+.composer .row{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+button.act{border:0;border-radius:7px;background:var(--navy);color:#fff;padding:6px 10px;font:inherit;font-weight:650;cursor:pointer}
+button.act.sec{background:#e7eef3;color:#29465c}
+button.act.ok{background:var(--green)}
+button.act.warn{background:var(--red)}
+button.act:disabled{opacity:.45;cursor:not-allowed}
+.chip{display:inline-block;border-radius:12px;padding:2px 8px;font-size:11px;font-weight:650;background:#edf2f5;color:#35536a;margin:2px 3px 2px 0}
+.chip.red{background:#fae9e7;color:#93433d}.chip.amber{background:#fbf1dc;color:#89621e}.chip.green{background:#e5f2eb;color:#316b50}.chip.gold{background:#f6ecd9;color:#7a5a24}
+.step{display:grid;grid-template-columns:26px 1fr;gap:8px;padding:8px 0;border-top:1px dashed var(--line);opacity:.25;transition:opacity .3s}
+.step.on{opacity:1}
+.step:first-child{border-top:0}
+.step .n{width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:700}
+.step>div>b{display:block;color:var(--navy);font-size:12px}
+.step .d{color:#33475a}
+.why{font-size:11px;color:var(--muted)}
+.empty{color:var(--muted);text-align:center;padding:30px 10px}
+.case{border:1px solid var(--line);border-radius:9px;padding:8px 10px;margin-bottom:8px;background:#fff;position:relative}
+.case.P1{border-left:5px solid var(--p1);background:#fffafa}.case.P2{border-left:5px solid var(--p2)}.case.P3{border-left:5px solid var(--p3)}.case.P4{border-left:5px solid var(--p4)}
+.case.done{opacity:.55;border-left-color:#9fb3a8;background:#f6faf8}
+.case .top{display:flex;justify-content:space-between;gap:6px;align-items:flex-start}
+.case .t{font-weight:700;color:var(--navy)}
+.pb{font-size:11px;font-weight:800;border-radius:6px;padding:2px 7px;color:#fff;white-space:nowrap}
+.pb.P1{background:var(--p1)}.pb.P2{background:var(--p2)}.pb.P3{background:var(--p3)}.pb.P4{background:var(--p4)}.pb.done{background:#7d9a8c}
+.case .info{font-size:11.5px;color:#3c5163;margin-top:3px}
+.case .btns{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}
+.case .btns button{padding:4px 8px;font-size:11.5px}
+.due{font-weight:700}.due.late{color:var(--red)}.due.soon{color:var(--amber)}
+.filters{display:flex;gap:4px}
+.filters button{border:1px solid var(--line);background:#fff;border-radius:14px;padding:2px 8px;font-size:11px;cursor:pointer;color:#35536a}
+.filters button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.bottom{padding:0 20px 20px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.tab{border:1px solid var(--line);background:#fff;padding:8px 13px;border-radius:9px;color:var(--blue);cursor:pointer;font-weight:650;font:inherit;font-weight:650}
+.tab.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tab .badge{display:inline-block;min-width:18px;border-radius:9px;background:var(--gold);color:#1b1306;font-size:11px;margin-left:5px;padding:0 5px}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}
+.panel.on{display:block}
+.sugg{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.sugg h4{margin:0 0 4px;color:var(--navy);font-size:13px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-top:8px}
+.opt{border:1px solid var(--line);border-radius:8px;padding:9px;background:#fafcfd;display:flex;flex-direction:column;gap:5px}
+.opt b{color:var(--navy)}
+.opt .sop{font-size:11px;color:var(--muted)}
+.opt.chosen{border-color:var(--green);background:#eff8f3}
+.ho{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.hocard{border:1px solid var(--line);border-radius:10px;padding:10px}
+.hocard h4{margin:0 0 6px;color:var(--navy)}
+.hocard li{margin-bottom:5px}
+.hocard.ack{border-color:var(--green);background:#f3faf6}
+table.mem{width:100%;border-collapse:collapse}
+table.mem th,table.mem td{text-align:left;border-bottom:1px solid var(--line);padding:7px;font-size:12px;vertical-align:top}
+table.mem th{background:#f3f6f8;color:#455b6e}
+.notice{background:#f8f3e9;border-left:3px solid var(--gold);padding:9px 12px;border-radius:5px;color:#655333;margin-top:10px;font-size:12px}
+.log{font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;max-height:260px;overflow:auto;background:#0f1f2e;color:#cfe0ec;border-radius:8px;padding:10px}
+.log .a{color:#f0c987}.log .w{color:#ff9b93}.log .g{color:#8fd6ae}
+.toast{position:fixed;right:18px;bottom:18px;background:var(--navy);color:#fff;padding:10px 14px;border-radius:9px;box-shadow:0 8px 24px #0004;max-width:360px;opacity:0;transform:translateY(10px);transition:.3s;pointer-events:none;z-index:9}
+.toast.show{opacity:1;transform:none}
+footer{padding:0 20px 24px;color:var(--muted);font-size:11.5px}
+.intro{margin:12px 20px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.intro p{margin:0;flex:1;min-width:280px}
+@media(max-width:1150px){main{grid-template-columns:1fr 1fr}.col.cases{grid-column:1/-1}.kpis{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:720px){main{grid-template-columns:1fr}.col{height:auto;max-height:none}.kpis{grid-template-columns:repeat(2,1fr)}}
+</style></head><body>
+<header>
+  <div class="brand"><small>HYATT • INTELLIGENCE HUB</small><b>CareLink — AI агент</b><span>Непрекъснатост на грижата между хора, смени и канали</span></div>
+  <div class="clock">
+    <div><div class="time" id="clock">06:25</div><div style="font-size:11px;color:#cfdbe5" id="dayLabel">Симулирана смяна · примерни данни</div></div>
+    <span class="shift" id="shiftBadge">Сутрешна смяна</span>
+    <div class="ctrl">
+      <button class="primary" id="playBtn">▶ Старт</button>
+      <button id="nextBtn" title="Прескочи до следващото събитие">⏭ Следващо</button>
+      <select id="speed" aria-label="Скорост"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option><option value="8">8×</option></select>
+      <label><input type="checkbox" id="autoPause" checked> пауза при P1 и смяна</label>
+      <button id="resetBtn">↺ Отначало</button>
+    </div>
+  </div>
+</header>
+
+<div class="intro"><p><b>Как се използва:</b> натиснете <b>Старт</b>. Съобщенията от различни канали (PMS, чат групи, радио, logbook, имейл, глас, guest app) се появяват вляво. В средата се вижда как агентът ги „мисли“, а вдясно е таблото на случаите с приоритет, собственик и смяна за follow-up. Долу са <b>Manager Copilot</b>, <b>Handover</b>, паметта за гостите и тенденциите. Можете да напишете и собствено съобщение.</p>
+<span class="chip gold">Симулация с правила · без реални данни</span></div>
+
+<section class="kpis" aria-label="Показатели">
+  <div class="kpi"><small>Отворени случаи</small><strong id="kOpen">0</strong> <em id="kOpenSub"></em></div>
+  <div class="kpi"><small>Активни P1</small><strong id="kP1">0</strong> <em>собственик &lt; 5 мин</em></div>
+  <div class="kpi"><small>Обещания в срок</small><strong id="kProm">–</strong> <em id="kPromSub"></em></div>
+  <div class="kpi"><small>Средно време до собственик</small><strong id="kOwn">–</strong> <em>минути</em></div>
+  <div class="kpi"><small>Конфликти, хванати навреме</small><strong id="kConf">0</strong> <em>статус ≠ реалност</em></div>
+  <div class="kpi"><small>Handover потвърден</small><strong id="kAck">–</strong> <em id="kAckSub"></em></div>
+</section>
+
+<main>
+  <section class="col" aria-label="Входящи канали">
+    <h2>1 · Входящи канали <small id="evCount">0 съобщения</small></h2>
+    <div class="scroll" id="feed"><div class="empty">Натиснете „Старт“. Смяната започва в 06:25.</div></div>
+    <div class="composer">
+      <b style="font-size:12px;color:var(--navy)">Опитайте сами – изпратете съобщение към агента</b>
+      <select id="cChan" aria-label="Канал">
+        <option>Служебен чат – Front Office</option><option>Служебен чат – Housekeeping</option><option>Служебен чат – Engineering</option><option>Служебен чат – F&amp;B</option><option>Радио (транскрипт)</option><option>Гласова бележка</option><option>Guest app</option><option>Имейл</option>
+      </select>
+      <textarea id="cText" aria-label="Текст на съобщението">Гостът от стая 421 празнува рожден ден, обещах му торта в стаята до 20:00.</textarea>
+      <div class="row"><button class="act" id="cSend">Изпрати към агента</button>
+        <button class="act sec" data-ex="Room 309 guest says the shower is leaking again, very unhappy.">Пример EN</button>
+        <button class="act sec" data-ex="Гостът от 1210 е алергичен към глутен, утре закуска в стаята в 07:00.">Пример алергия</button>
+        <button class="act sec" data-ex="Стая 516 е готова и проверена, inspected.">Пример статус</button></div>
+    </div>
+  </section>
+
+  <section class="col" aria-label="Мисленето на агента">
+    <h2>2 · Мисленето на агента <small id="thinkFor">чака събитие</small></h2>
+    <div class="scroll" id="think"><div class="empty">Тук ще видите стъпките: наблюдава → извлича → свързва → приоритизира → насочва → действа.</div></div>
+  </section>
+
+  <section class="col cases" aria-label="Случаи">
+    <h2>3 · Живи случаи
+      <span class="filters" id="filters"><button class="on" data-f="all">Всички</button><button data-f="P1">P1</button><button data-f="P2">P2</button><button data-f="open">Отворени</button><button data-f="done">Затворени</button></span></h2>
+    <div class="scroll" id="cases"><div class="empty">Все още няма случаи.</div></div>
+  </section>
+</main>
+
+<section class="bottom">
+  <div class="tabs" role="tablist">
+    <button class="tab on" data-p="copilot">Manager Copilot <span class="badge" id="bCop">0</span></button>
+    <button class="tab" data-p="handover">Handover между смените <span class="badge" id="bHo">0</span></button>
+    <button class="tab" data-p="memory">Памет за гостите <span class="badge" id="bMem">0</span></button>
+    <button class="tab" data-p="patterns">Тенденции</button>
+    <button class="tab" data-p="log">Дневник на агента</button>
+    <button class="tab" data-p="rules">Правила</button>
+  </div>
+  <div class="panel on" id="p-copilot"><div id="copilot"><div class="empty">Агентът ще предлага варианти за решение при случаи P1/P2. Мениджърът одобрява – агентът не действа сам.</div></div></div>
+  <div class="panel" id="p-handover"><div id="handover"><div class="empty">Handover се генерира автоматично в 15:00 и 23:00. Приемащата смяна трябва да натисне „Приемам“ до 15 минути, иначе агентът ескалира.</div></div>
+    <div class="row" style="margin-top:8px"><button class="act sec" id="hoNow">Генерирай handover сега (преглед)</button></div></div>
+  <div class="panel" id="p-memory"><div id="memory"><div class="empty">Предпочитания, алергии и поводи, научени от всички канали. Записват се в профила само със съгласие на госта.</div></div></div>
+  <div class="panel" id="p-patterns"><div id="patterns"></div></div>
+  <div class="panel" id="p-log"><div class="log" id="log"></div></div>
+  <div class="panel" id="p-rules">
+    <div class="ho">
+      <div class="hocard"><h4>Приоритет</h4>Score = Въздействие (1–5) × Спешност (1–5) + модификатори: VIP/лоялен +3, повод +2, повторен проблем +4, публичен риск +3. <b>Безопасност/алергия = винаги P1.</b><br><span class="chip red">P1 ≥ 20</span><span class="chip amber">P2 ≥ 12</span><span class="chip">P3 – активна заявка</span><span class="chip green">P4 – наблюдение</span></div>
+      <div class="hocard"><h4>Коя смяна прави follow-up</h4><ol style="margin:0;padding-left:18px"><li>Срокът решава (смяната на срока, −30 мин буфер).</li><li>„Гореща граница“: срок до 45 мин след смяната → warm handover.</li><li>Нощем Engineering = 1 техник → неспешното отива сутрин.</li><li>Компенсация над лимита → Duty Manager.</li><li>Който е обещал, остава „гласът“ към госта.</li><li>Без „Приемам“ до 15 мин → ескалация.</li></ol></div>
+      <div class="hocard"><h4>Граници на автономност</h4>Агентът <b>сам</b>: структурира, приоритизира, напомня, ескалира, подготвя чернови.<br>Агентът <b>предлага</b>: решения, компенсации, записи в профила.<br>Агентът <b>никога</b>: промени в резервации, плащания, медицински или дисциплинарни решения, оценка на служители.</div>
+    </div>
+  </div>
+</section>
+<footer>Концептуален академичен прототип. Всички имена, стаи и съобщения са измислени. Няма връзка с реални системи, данни или служители на Hyatt. „AI“ логиката е симулирана с правила, за да покаже поведението на агента.</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================== helpers ===================== */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=m=>{m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(Math.floor(m%60)).padStart(2,'0')};
+const SHIFTS=[{k:'morning',n:'Сутрешна',s:420,e:900},{k:'afternoon',n:'Следобедна',s:900,e:1380},{k:'night',n:'Нощна',s:1380,e:1860}];
+function shiftOf(t){t=((t%1440)+1440)%1440; if(t>=420&&t<900)return SHIFTS[0]; if(t>=900&&t<1380)return SHIFTS[1]; return SHIFTS[2];}
+function nextShift(sh){return SHIFTS[(SHIFTS.indexOf(sh)+1)%3];}
+const ROSTER={morning:{GR:'Мария (GR)',FO:'Ивайло (FO)',HSK:'Десислава (HSK супервайзор)',ENG:'Петър (техник)',FB:'Николай (IRD/F&B)',SEC:'Тодор (Security)',DM:'Елена (Duty Manager)'},
+ afternoon:{GR:'Калина (GR)',FO:'Стоян (FO)',HSK:'Радост (HSK супервайзор)',ENG:'Георги (техник)',FB:'Виктор (F&B супервайзор)',SEC:'Тодор (Security)',DM:'Андрей (Duty Manager)'},
+ night:{GR:'Иван (Night FO)',FO:'Иван (Night FO)',HSK:'Иван (Night FO)',ENG:'Христо (единствен нощен техник)',FB:'Иван (Night FO)',SEC:'Огнян (Security)',DM:'Николета (Night Manager)'}};
+const DEPTN={GR:'Guest Relations',FO:'Front Office',HSK:'Housekeeping',ENG:'Engineering',FB:'F&B / IRD',SEC:'Security'};
+
+/* ===================== NLP (rule-based simulation) ===================== */
+function parse(text){
+  const t=text.toLowerCase(), r={};
+  const rm=t.match(/(?:стая|стаята|room|rm\.?|ст\.|от|in)\s*(\d{3,4})\b/)||t.match(/\b(\d{3,4})\b(?![:.]\d)/);
+  if(rm) r.room=rm[1];
+  let tm=t.match(/(?:до|преди|by|before|until)\s*(\d{1,2})[:.](\d{2})/)||t.match(/(?:в|at|за)\s*(\d{1,2})[:.](\d{2})/)||t.match(/\b(\d{1,2})[:.](\d{2})\b/);
+  if(tm) r.deadline=(+tm[1])*60+(+tm[2]);
+  else { const pm=t.match(/(?:by|at|до|в)\s*(\d{1,2})\s*(pm|am|ч)/); if(pm){let h=+pm[1]; if(pm[2]==='pm'&&h<12)h+=12; r.deadline=h*60;} }
+  const has=re=>re.test(t);
+  r.flags={
+    allergy:has(/алерг|allerg|ядки|\bnuts?\b|глутен|gluten|лактоза|lactose/),
+    complaint:has(/оплак|недовол|complain|unhappy|не работи|шуми|шум|noise|теч|leak|счупен|broken|мръсн|dirty/),
+    repeat:has(/пак |отново|again|втори път|трети път|second time|още веднъж/),
+    commitment:has(/обещах|обещахме|ще (му|й|ѝ|им|ви)? ?се обад|ще бъде готов|ще върнем|ще изпратим|promised|will call|will send|ще донесем/),
+    vip:has(/\bvip\b|globalist|лоялен|loyalty member/),
+    occasion:has(/годишнин|рожден|anniversary|birthday|honeymoon|медения|сватб/),
+    public:has(/отзив|review|tripadvisor|google|booking\.com|социални мрежи/),
+    done:has(/оправ|поправ|fixed|resolved|приключ|сменихме|готов[ао]? и провер|inspected|изпълнено|done/),
+    positive:has(/благодар|thank|прекрасн|beautiful|great|доволн/),
+    request:has(/моля|could|please|донес|bring|искам|поиска|нужда|extra|допълнителн|такси|кола/),
+    group:has(/груп|конференц|banquet|beo|зала/),
+    tomorrow:has(/утре|tomorrow/)
+  };
+  if(has(/климатик|hvac|душ|shower|теч|leak|смесител|компресор|ремонт|техник|engineering|ток|осветлен|врата|асансьор|wo-/)) r.dept='ENG';
+  else if(has(/закуск|breakfast|room service|ird|кухн|ресторант|меню|вечеря|торта|десерт|алерг|allerg|f&b/)) r.dept='FB';
+  else if(has(/камериер|housekeeping|hsk|почист|кърп|возглав|възглав|pillow|towel|чаршаф|inspected|проверена|минибар/)) r.dept='HSK';
+  else if(has(/сигурност|security|охран/)) r.dept='SEC';
+  else if(has(/vip|globalist|годишнин|рожден|anniversary|birthday|повод/)) r.dept='GR';
+  else r.dept='FO';
+  r.type=r.flags.allergy?'safety':r.flags.complaint?'complaint':r.flags.group?'group':r.flags.commitment?'commitment':r.flags.request?'request':'info';
+  return r;
+}
+
+/* ===================== state ===================== */
+let S;
+function initState(){
+  S={now:385,playing:false,events:EVENTS.map(e=>({...e,done:false})),cases:[],seq:100,log:[],sugg:[],memory:[],hand:[],
+     conflicts:0,promises:{ok:0,late:0},ownTimes:[],filter:'all',selected:null,lastShift:'morning',pauseNext:false,acks:{tot:0,ok:0},
+     history:{'812':[{d:'преди 11 дни',t:'Шум от климатик – рестарт на уреда'},{d:'преди 5 дни',t:'Климатикът не охлажда – почистен филтър'}],'715':[]}};
+}
+
+/* ===================== scripted shift ===================== */
+const EVENTS=[
+ {t:390,ch:'Logbook (OCR снимка)',who:'Нощна смяна FO',text:'Стая 604 – г-н Петров: обещан late check-out до 14:00 (обещал Иван, нощна смяна). Стая 318 – будене 07:00 – направено.',
+   hint:{room:'604',dept:'FO',type:'commitment',deadline:840,title:'Late check-out 14:00 – обещан от нощната смяна',guest:'г-н Петров',flags:{commitment:true}}, note:'Ръкописна бележка → OCR → 2 записа; вторият е изпълнен и не създава случай.'},
+ {t:425,ch:'PMS – пристигания',who:'Системно събитие',text:'VIP пристигане: г-жа Георгиева (Globalist), стая 1102, ETA 12:30. Бележка от резервацията по телефона: „идват за годишнината от сватбата“.',
+   hint:{room:'1102',dept:'GR',type:'vip',deadline:750,title:'VIP пристигане 12:30 – годишнина',guest:'г-жа Георгиева (Globalist)',flags:{vip:true,occasion:true}},
+   memory:{guest:'г-жа Георгиева',room:'1102',item:'Годишнина от сватбата (днес)',src:'Бележка от резервация по телефона'}},
+ {t:468,ch:'Служебен чат – F&B',who:'Николай (сервитьор)',text:'Гостът от 714 каза снощи на вечеря, че е алергичен към ядки. Имаме поръчана закуска в стаята за 08:15 – гранола и бадемово мляко!',
+   hint:{room:'714',dept:'FB',type:'safety',deadline:495,title:'Алергия към ядки – закуска в стаята 08:15',guest:'гост в 714',conflict:'Поръчката за закуска съдържа гранола и бадемово мляко.',copilot:'714'},
+   memory:{guest:'гост в 714',room:'714',item:'Алергия към ядки (здравни данни – изисква съгласие)',src:'Устно на сервитьор → F&B чат'}},
+ {t:478,ch:'Служебен чат – F&B',who:'Николай (IRD)',text:'714: закуската е сменена – без ядки, гостът потвърди по телефона. Благодари, че сме запомнили.',hint:{room:'714',link:'714',resolveFlag:true}},
+ {t:510,ch:'Радио (транскрипт)',who:'Камериерка, етаж 8',text:'812 пак шуми климатикът, гостът се оплака, че не е спал.',
+   hint:{room:'812',dept:'ENG',type:'complaint',title:'Шумен климатик – повторно оплакване',guest:'г-н Андерсен',flags:{repeat:true,complaint:true},copilot:'812',pattern:true}},
+ {t:550,ch:'Work order система',who:'HotSOS-тип интеграция',text:'WO-5531 · Стая 1102 · Течащ душ · Статус: ОТВОРЕН · приоритет нормален.',
+   hint:{room:'1102',dept:'ENG',link:'1102',title:'WO-5531 течащ душ',addFlag:'Активен work order: течащ душ'}},
+ {t:580,ch:'PMS – статус на стаи',who:'HSK супервайзор (таблет)',text:'Стая 1102 – статус променен на INSPECTED.',
+   hint:{room:'1102',dept:'HSK',link:'1102',conflict:'PMS казва „Inspected“, но WO-5531 (течащ душ) е отворен. VIP пристига в 12:30.',forceP:'P1',copilot:'1102'}},
+ {t:620,ch:'Task система – Housekeeping',who:'Автоматичен график',text:'Стая 604 е планирана за почистване в 11:00 (камериерка: Силвия).',
+   hint:{room:'604',dept:'HSK',link:'604',conflict:'Почистване в 11:00, но на госта е обещан late check-out до 14:00.',copilot:'604'}},
+ {t:665,ch:'Гласова бележка',who:'Петър (техник)',text:'Душът в единайсет нула две е оправен, сменихме смесителя. Затварям поръчката.',
+   hint:{room:'1102',dept:'ENG',link:'1102',resolveFlag:true,note:'Проблемът е решен. Агентът не затваря VIP случая: нужна е повторна инспекция преди 12:30.'}},
+ {t:705,ch:'PMS – статус на стаи',who:'Десислава (HSK супервайзор)',text:'1102 – повторна инспекция след ремонта: готова. Amenity за годишнината е в стаята.',hint:{room:'1102',link:'1102',ready:true}},
+ {t:730,ch:'Guest app',who:'Гост, стая 507',text:'Hi! Could someone bring two extra pillows to room 507? Feather-free please, I am allergic. Thanks!',
+   hint:{room:'507',dept:'HSK',type:'request',title:'2 възглавници без пера',guest:'гост в 507',deadline:760},
+   memory:{guest:'гост в 507',room:'507',item:'Предпочита възглавници без пера (алергия)',src:'Guest app (EN)'}},
+ {t:745,ch:'Служебен чат – Housekeeping',who:'Радка (камериерка)',text:'Занесохме 2 възглавници без пера в 507.',hint:{room:'507',link:'507',resolveFlag:true}},
+ {t:820,ch:'Служебен чат – Guest Relations',who:'Мария (GR)',text:'Говорих с госта от 812 – обещах му обаждане до 15:30 с информация кога ще оправят климатика окончателно.',
+   hint:{room:'812',link:'812',deadline:930,flags:{commitment:true},commitText:'Обаждане до 15:30 (обещала Мария, GR)'}},
+ {t:828,ch:'PMS – напускане',who:'Системно събитие',text:'Стая 604 – check-out 13:45. Коментар на госта на рецепцията: „благодаря за късното напускане“.',hint:{room:'604',link:'604',resolveFlag:true}},
+ {t:860,ch:'Имейл – Events (BEO)',who:'Sales & Events',text:'Промяна по BEO: група „Медицинска конференция“ – +20 вегетариански менюта за вечерята в 19:30, зала „Балкан“.',
+   hint:{key:'BEO',dept:'FB',type:'group',deadline:1170,title:'BEO промяна: +20 вегетариански менюта (19:30)'}},
+ {t:920,ch:'Служебен чат – Guest Relations',who:'Калина (GR, следобедна)',text:'Обадих се на госта от 812 – казах му, че утре сменяме компресора, и прие стая 1004 за тази нощ.',hint:{room:'812',link:'812',commitDone:true}},
+ {t:950,ch:'Служебен чат – F&B',who:'Виктор (F&B супервайзор)',text:'Кухнята потвърди +20 вегетариански менюта за 19:30, зала „Балкан“.',hint:{link:'BEO',resolveFlag:true}},
+ {t:1050,ch:'Guest app',who:'Гост, стая 1102',text:'We just arrived – the room is beautiful, thank you so much!',
+   hint:{room:'1102',link:'1102',positive:true,note:'Положителна обратна връзка. Агентът предлага да се затвори цикълът с жест за годишнината.'}},
+ {t:1125,ch:'Радио (транскрипт)',who:'Тодор (Security)',text:'Гост от стая 905 в лобито – колата под наем не е пристигнала, моля Front Office да помогне.',
+   hint:{room:'905',dept:'FO',type:'request',title:'Кола под наем не е пристигнала',deadline:1150}},
+ {t:1140,ch:'Радио (транскрипт)',who:'Тодор (Security)',text:'Колата за 905 пристигна, гостът тръгна.',hint:{room:'905',link:'905',resolveFlag:true}},
+ {t:1290,ch:'Служебен чат – Front Office',who:'Стоян (FO)',text:'Гостът от 715 се оплака от шум от съседната стая за втори път тази вечер.',
+   hint:{room:'715',dept:'SEC',type:'complaint',title:'Шум от съседна стая – втори път',flags:{repeat:true,complaint:true},copilot:'715'}},
+ {t:1305,ch:'Радио (транскрипт)',who:'Огнян (Security)',text:'Говорих със съседите в 717, вече е тихо. Обадих се на госта в 715.',hint:{room:'715',link:'715',resolveFlag:true}},
+ {t:1355,ch:'Служебен чат – Engineering',who:'Георги (техник)',text:'Компресорът на климатика в 812 трябва да се смени. Поръчахме част – утре до 10:00.',
+   hint:{room:'812',link:'812',deadline:1440+600,flags:{commitment:true,tomorrow:true},commitText:'Смяна на компресор утре до 10:00',nightRule:true}},
+];
+
+/* ===================== engine ===================== */
+function findCase(x){return x?S.cases.find(c=>(c.room===x||c.key===x)&&c.status!=='done'):null;}
+function urgency(c,now){ if(c.deadline==null) return c.type==='complaint'?3:2; const d=c.deadline-now; if(d<=30)return 5; if(d<=60)return 4; if(d<=120)return 3; if(shiftOf(c.deadline)===shiftOf(now)&&c.deadline<shiftOf(now).e+ (shiftOf(now).k==='night'?0:0)) return 2; return 1;}
+const IMPACT={safety:5,vip:4,conflict:4,complaint:3,group:3,commitment:3,request:2,info:1};
+function score(c,now){
+  const parts=[]; let imp=IMPACT[c.type]||2; if(c.conflict&&!c.conflictResolved) imp=Math.max(imp,4);
+  const u=urgency(c,now); let s=imp*u; parts.push(`въздействие ${imp} × спешност ${u} = ${imp*u}`);
+  if(c.flags.vip){s+=3;parts.push('VIP/лоялен +3');}
+  if(c.flags.occasion){s+=2;parts.push('повод +2');}
+  if(c.flags.repeat){s+=4;parts.push('повторен проблем (double deviation) +4');}
+  if(c.flags.public){s+=3;parts.push('публичен риск +3');}
+  if(c.conflict&&!c.conflictResolved){s+=4;parts.push('конфликт на статуси +4');}
+  let p = s>=20?'P1':s>=12?'P2':'P3';
+  if(c.type==='info') p='P4';
+  if(c.type==='safety'||c.flags.allergy){p='P1';parts.push('безопасност/алергия → винаги P1');}
+  if(c.forceP){p=c.forceP;parts.push('конфликт при VIP с ETA < 3 ч → P1');}
+  if(c.waiting){p='P3';parts.push('готова – чака пристигане → P3');}
+  if(c.planned && !c.flags.allergy && c.type!=='safety' && !c.forceP){p= p==='P1'?'P2':p;}
+  return {s,p,parts};
+}
+function route(c,now){
+  const rules=[]; const cur=shiftOf(now);
+  let target=c.deadline!=null?shiftOf(c.deadline-30):cur;
+  if(c.deadline!=null && c.deadline>cur.e+ (cur.k==='night'?0:0) && c.deadline-cur.e<=45 && c.deadline>now){
+    rules.push(`Правило 2 – „гореща граница“: срокът ${fmt(c.deadline)} е до 45 мин след края на смяната (${fmt(cur.e)}). Текущата смяна предава лично (warm handover), следващата изпълнява.`);
+    target=nextShift(cur); c.warm=true;
+  } else if(c.deadline!=null) rules.push(`Правило 1 – срокът решава: ${fmt(c.deadline)} попада в ${target.n.toLowerCase()} смяна.`);
+  else rules.push('Без изричен срок → текущата смяна, до края ѝ.');
+  if(c.nightRule){target=SHIFTS[0];rules.push('Правило 3 – капацитет: нощем има 1 техник; работата е планирана за сутрешната смяна, а стаята се маркира да не се дава на VIP.');}
+  let owner=ROSTER[target.k][c.dept]||ROSTER[target.k].FO;
+  if(c.relOwner) rules.push(`Правило 6 – един глас към госта: ${c.relOwner} остава контакт с госта, дори изпълнението да е в друга смяна.`);
+  if(c.priority==='P1') rules.push(`P1 → уведомява се и ${ROSTER[cur.k].DM}.`);
+  c.shift=target; c.owner=owner; return rules;
+}
+function newCase(ev,r,now){
+  const h=ev.hint||{};
+  const c={key:h.key||null,id:'C-'+(++S.seq),room:h.room||r.room||null,dept:h.dept||r.dept,type:h.type||r.type,title:h.title||autoTitle(r,ev.text),guest:h.guest||(r.room?'гост в '+r.room:'—'),
+    deadline:h.deadline!=null?h.deadline:(r.deadline!=null?adjDeadline(r.deadline,now,r.flags.tomorrow):null),flags:Object.assign({},r.flags,h.flags||{}),sources:[],status:'open',created:now,ownerAt:null,
+    conflict:null,conflictResolved:false,forceP:h.forceP||null,notes:[],commits:[],nightRule:!!h.nightRule,priority:'P3',reminded:{}};
+  if(c.flags.commitment) c.commits.push({text:h.commitText||('Обещание: '+ev.text.slice(0,70)),deadline:c.deadline,done:false,by:ev.who});
+  S.cases.unshift(c); return c;
+}
+function adjDeadline(d,now,tom){ if(tom||d<now-60) return d+1440; return d; }
+function autoTitle(r,text){const map={safety:'Безопасност / алергия',complaint:'Оплакване',group:'Група / събитие',commitment:'Обещание към гост',request:'Заявка на гост',info:'Информация / статус'};return (map[r.type]||'Случай')+': '+text.replace(/\s+/g,' ').slice(0,48)+(text.length>48?'…':'');}
+
+function process(ev){
+  const now=ev.t, r=parse(ev.text), h=ev.hint||{}, steps=[], actions=[];
+  steps.push({n:'Наблюдава',d:`Канал: <b>${esc(ev.ch)}</b> · автор: ${esc(ev.who)} · ${fmt(now)}`,why:'Слуша само разрешени служебни канали; не чете лични устройства.'});
+  const ents=[]; const room=h.room||r.room; if(room)ents.push(`<span class="chip">стая ${room}</span>`);
+  const dept=h.dept||r.dept; ents.push(`<span class="chip">${DEPTN[dept]}</span>`);
+  const dl=h.deadline!=null?h.deadline:r.deadline; if(dl!=null) ents.push(`<span class="chip amber">срок ${fmt(dl)}${dl>=1440?' (утре)':''}</span>`);
+  const fl=Object.assign({},r.flags,h.flags||{});
+  if(fl.allergy) ents.push('<span class="chip red">алергия</span>'); if(fl.commitment) ents.push('<span class="chip gold">обещание</span>');
+  if(fl.vip) ents.push('<span class="chip gold">VIP</span>'); if(fl.occasion) ents.push('<span class="chip gold">повод</span>');
+  if(fl.repeat) ents.push('<span class="chip red">повторно</span>'); if(fl.complaint) ents.push('<span class="chip amber">оплакване</span>');
+  if(fl.done||h.resolveFlag) ents.push('<span class="chip green">изпълнено / статус</span>'); if(r.flags.positive||h.positive) ents.push('<span class="chip green">позитивно</span>');
+  steps.push({n:'Извлича',d:ents.join(' '),why:(ev.note||'Entity extraction: стая, отдел, срок, тип, обещание, рискови сигнали.')+(/[a-z]{4}/i.test(ev.text)&&!/[а-я]/i.test(ev.text)?' Съобщението е на английски – нормализирано към общия запис.':'')});
+
+  let c=null, linked=false;
+  if(h.link||(!ev.hint&&room)) c=findCase(h.link||room);
+  if(c){ linked=true; }
+  // status-only messages without case
+  if(!c && (r.type==='info'&&!h.type) && !(fl.done)){ steps.push({n:'Свързва',d:'Информативно съобщение без отворен случай – записва се в историята на стаята.',why:'Не всяко съобщение е задача; агентът не създава шум.'}); return {steps,c:null,actions}; }
+  if(!c && fl.done && !h.type){
+    steps.push({n:'Свързва',d:`Няма отворен случай за ${room?'стая '+room:'това съобщение'}. Статусът се записва; проверка за конфликти: няма.`,why:'Conflict Detector сравнява статуса с отворени work orders и обещания.'}); return {steps,c:null,actions};
+  }
+  if(!c && h.link && (h.resolveFlag||h.ready||h.commitDone)){ steps.push({n:'Свързва',d:'Случаят вече е затворен (вероятно от вас в демото) – статусът се записва в хронологията.',why:'Без дубликати и без излишни известия.'}); return {steps,c:null,actions}; }
+  if(!c && h.positive){ steps.push({n:'Свързва',d:'Случаят вече е затворен – позитивната обратна връзка се записва към историята на госта.',why:'Guest Loop Closer'}); return {steps,c:null,actions}; }
+  if(!c) c=newCase(ev,r,now);
+  c.sources.push({ch:ev.ch,who:ev.who,t:now,text:ev.text});
+  steps.push({n:'Свързва',d: linked?`Добавено към съществуващ случай <b>${c.id}</b> (${esc(c.title)}). Източници: ${c.sources.length}.`:`Създаден нов случай <b>${c.id}</b>: ${esc(c.title)}`,why: linked?'Case Builder: едно събитие за гост/стая = един жив запис, без дубликати.':'Един жив запис на случая с източник и час на всяко поле.'});
+
+  // updates on linked
+  if(linked){
+    if(h.deadline!=null||(!ev.hint&&r.deadline!=null)) c.deadline=h.deadline!=null?h.deadline:adjDeadline(r.deadline,now,r.flags.tomorrow);
+    Object.assign(c.flags,h.flags||{}); if(!ev.hint){['repeat','complaint','commitment','public'].forEach(k=>{if(r.flags[k])c.flags[k]=true}); if(r.flags.complaint&&c.type!=='safety')c.type='complaint';}
+    if(fl.commitment){c.commits.push({text:h.commitText||('Обещание: '+ev.text.slice(0,70)),deadline:c.deadline,done:false,by:ev.who}); if(!c.relOwner)c.relOwner=ev.who;}
+    if(h.forceP) c.forceP=h.forceP;
+    if(h.nightRule){c.nightRule=true;c.planned=true;}
+    if(h.addFlag) c.notes.push(h.addFlag);
+  } else if(fl.commitment && !c.relOwner) c.relOwner=ev.who;
+  if(h.conflict){c.conflict=h.conflict;c.conflictResolved=false;S.conflicts++;actions.push(`⚠ Conflict Detector: ${h.conflict}`);}
+  if(h.resolveFlag||(linked&&fl.done&&!ev.hint)){c.conflictResolved=true;c.forceP=null;c.notes.push((c.dept==='ENG'||c.flags.vip?'Техническият проблем е отстранен':'Решено и потвърдено')+' ('+fmt(now)+').');
+     if(c.flags.vip||c.type==='vip'){c.notes.push('Нужна повторна инспекция преди ETA.');actions.push(`Създадена чернова: „Повторна инспекция на ${c.room} преди ${fmt(c.deadline)}“ → ${ROSTER[shiftOf(now).k].HSK}`);}
+     else {closeC(c);actions.push(`Случаят ${c.id} е затворен. Напомняне към ${c.relOwner||'отговорния служител'}: информирайте госта.`);}}
+  if(h.ready){c.waiting=true;c.conflictResolved=true;c.forceP=null;c.notes.push('Стаята е проверена и готова ('+fmt(now)+'); чака пристигане.');actions.push('Статусът е потвърден от два източника (WO затворен + инспекция) → рискът е свален.');}
+  if(h.commitDone){c.commits.forEach(k=>{if(!k.done){k.done=true;if(!k.late)S.promises.ok++;}});c.notes.push('Обещанието е изпълнено ('+fmt(now)+').');actions.push('🤝 Commitment Tracker: обещанието е изпълнено в срок от приемащата смяна (warm handover сработи).');c.warm=false;}
+  if(h.positive||(linked&&r.flags.positive)){c.status='done';c.closed=now;actions.push('Цикълът е затворен с позитивна обратна връзка.');
+     if(c.flags.occasion) addSugg({id:'anniv',caseId:c.id,title:`Годишнина в ${c.room} – „wow“ момент`,ctx:'Гостът е доволен при пристигане. Това е моментът да превърнем добро преживяване в незабравимо.',opts:[
+       {t:'Торта и картичка от GM в 19:00',d:'F&B подготвя, GR доставя лично.',sop:'SOP-GR-12 Special occasions · €35',ok:'Поръчано: торта + картичка за 19:00 (F&B, GR)'},
+       {t:'Късен check-out по подразбиране',d:'Предложи 14:00 без такса.',sop:'В правомощията на FO · €0',ok:'Добавено в профила: late check-out 14:00 предложен'}]});}
+
+  // pattern
+  if(h.pattern&&S.history[c.room]){const n=S.history[c.room].length+1; c.notes.push(`Pattern: ${n}-ти сигнал за климатика в ${c.room} за 14 дни.`); actions.push(`📈 Pattern Engine: ${n}-ти сигнал за ${c.room} за 14 дни → предложение за превантивна смяна на компресора.`);}
+  // memory
+  if(ev.memory){S.memory.push({...ev.memory,t:now,status:'чака съгласие'});actions.push(`🧠 Guest Memory: „${ev.memory.item}“ – предложено за профила (изисква съгласие).`);}
+
+  // scoring
+  const sc=score(c,now); c.priority=sc.p; c.score=sc.s;
+  steps.push({n:'Приоритизира',d:`<span class="pb ${sc.p}">${sc.p}</span> score ${sc.s} · ${sc.parts.join(' · ')}`,why:'Прозрачна формула, настройвана от GM – не „черна кутия“.'});
+  const rules=route(c,now);
+  steps.push({n:'Насочва',d:`Собственик: <b>${esc(c.owner)}</b> · смяна: <b>${c.shift.n}</b>${c.deadline!=null?' · срок '+fmt(c.deadline):''}<br><span class="why">${rules.map(esc).join('<br>')}</span>`,why:'Follow-up Router'});
+  if(c.status!=='done'){
+    actions.push(`Известие до ${c.owner}${c.priority==='P1'?' + '+ROSTER[shiftOf(now).k].DM:''} (${c.priority}).`);
+    if(c.commits.length&&fl.commitment) actions.push(`⏰ Commitment Tracker: напомняне в ${fmt((c.deadline||now)-30)}, ескалация, ако не е изпълнено до ${fmt(c.deadline)}.`);
+    if(c.warm) actions.push('🤝 Маркирано за warm handover в края на смяната.');
+  }
+  if(h.copilot) {copilotFor(h.copilot,c); actions.push('💡 Manager Copilot: подготвени са варианти за решение (вижте долу).');}
+  if(!ev.hint && (c.priority==='P1'||c.priority==='P2') && c.status!=='done') genericCopilot(c);
+  steps.push({n:'Действа',d:actions.length?'<ul style="margin:4px 0;padding-left:18px">'+actions.map(a=>'<li>'+esc(a)+'</li>').join('')+'</ul>':'Само записва.',why:'Действа в рамките на ниво 2 (напомняния, чернови). Решенията с въздействие върху госта и парите са на човек.'});
+  return {steps,c,actions};
+}
+
+/* ===================== copilot ===================== */
+function addSugg(s){ if(S.sugg.find(x=>x.id===s.id))return; s.at=S.now; S.sugg.unshift(s); renderCopilot(); toast('💡 Manager Copilot: '+s.title); }
+function copilotFor(key,c){
+  const L={
+   '714':{title:'Алергия към ядки в 714 – закуска 08:15',ctx:'Агентът откри конфликт: поръчката съдържа гранола и бадемово мляко. Безопасността е над всичко.',opts:[
+     {t:'Спри и замени поръчката',d:'Кухнята приготвя безопасна алтернатива; IRD потвърждава с госта по телефона.',sop:'SOP-FB-03 Allergen protocol · €0',ok:'Поръчката е спряна; кухнята и IRD са уведомени; гостът е потвърдил.',resolve:true},
+     {t:'Маркер в профила (със съгласие)',d:'GR пита госта дали да запишем алергията за следващи престои.',sop:'GDPR чл. 9 – изрично съгласие',ok:'Изпратена молба за съгласие; при „да“ – маркер в профила.'}]},
+   '812':{title:'812 – шумен климатик, 3-ти сигнал за 14 дни',ctx:'Повторен проблем (double deviation). Гостът е споделил, че не е спал. Свободни сходни стаи: 816, 1004 (чисти).',opts:[
+     {t:'A. Смяна на стая сега',d:'Предложи 1004 (по-висок етаж, същият тип) + бележка с извинение от Duty Manager.',sop:'SOP-GR-07 Service recovery · €0 + бележка',ok:'Предложена смяна на стая 1004; HSK подготвя; GR придружава госта.'},
+     {t:'B. Техник веднага + ваучер',d:'Петър проверява до 30 мин; ваучер за вечеря €30 (в лимита на GR).',sop:'Лимит GR до €50 · €30',ok:'Техникът е изпратен; ваучер €30 добавен към фолиото.'},
+     {t:'C. Превантивно: блок за 1 нощ след напускане',d:'Смяна на компресора, вместо 4-ти рестарт. Губим 1 нощувка, но предотвратяваме нови оплаквания.',sop:'Engineering PM · OOO 1 нощ (≈ €135)',ok:'Планиран OOO блок за 812 след напускане; поръчка на част.'}]},
+   '1102':{title:'VIP в 1102 – „Inspected“, но има отворен work order',ctx:'Статусът в PMS не отговаря на реалността. ETA 12:30, годишнина, Globalist член.',opts:[
+     {t:'A. Върни статуса на „Not ready“',d:'Докато WO-5531 не е затворен; HSK прави повторна инспекция след ремонта.',sop:'SOP-HSK-02 Room readiness · €0',ok:'Статусът е върнат на „Not ready“; ще бъде повторна инспекция след ремонта.',resolve:false},
+     {t:'B. Подготви резервна стая 1104',d:'Същият тип, свободна; upgrade amenity за годишнината.',sop:'В правомощията на FO · €0',ok:'1104 е блокирана като резерва; amenity е подготвено.'}]},
+   '604':{title:'604 – почистване в 11:00 срещу late check-out 14:00',ctx:'Обещанието е дадено устно от нощната смяна и е открито в logbook-а. HSK графикът не го знае.',opts:[
+     {t:'Премести почистването след 14:00',d:'Уведоми Силвия; „Не безпокойте“ до 14:00 в task системата.',sop:'SOP-FO-11 Late check-out · €0',ok:'Почистването е преместено в 14:15; камериерката е уведомена.',resolve:true},
+     {t:'Потвърди с госта',d:'FO се обажда да потвърди часа на напускане.',sop:'Commitment Tracker',ok:'Обаждането е насрочено.'}]},
+   '715':{title:'715 – шум от съседна стая, втори път',ctx:'Нощ, повторно оплакване. Рискът е публичен отзив сутринта.',opts:[
+     {t:'A. Security посещение в съседната стая',d:'Учтиво напомняне за тишина; обратно обаждане до госта до 15 мин.',sop:'SOP-SEC-04 Noise · €0',ok:'Security е изпратен; обратно обаждане до 23:45.'},
+     {t:'B. Предложи тиха стая',d:'Свободна: 1206 (ъглова, далеч от асансьор).',sop:'Night Manager · €0',ok:'Предложена смяна на стая 1206.'},
+     {t:'C. Жест за сутринта',d:'Закуска в стаята с бележка от Night Manager.',sop:'Лимит Night Manager · €25',ok:'Закуска и бележка за 08:00 са поръчани.'}]}
+  };
+  const s=L[key]; if(s) addSugg({id:key,caseId:c.id,...s});
+}
+function genericCopilot(c){
+  addSugg({id:'g'+c.id,caseId:c.id,title:`${c.id} – ${c.title}`,ctx:'Предложения, генерирани от правилата и SOP базата (симулация).',opts:[
+    {t:'Поеми веднага и информирай госта',d:`${c.owner} поема; агентът напомня 30 мин преди срока.`,sop:'SOP-GEN-01 · €0',ok:'Поето; гостът е информиран.'},
+    {t:'Ескалирай към Duty Manager',d:'Ако е нужна компенсация над лимита на ролята.',sop:'Правило 5 – правомощия',ok:'Ескалирано към Duty Manager.'}]});
+}
+function choose(sid,i){
+  const s=S.sugg.find(x=>x.id===sid); if(!s||s.chosen!=null)return; s.chosen=i; const o=s.opts[i];
+  const c=S.cases.find(x=>x.id===s.caseId);
+  if(c){c.notes.push('✔ Одобрено от мениджъра: '+o.t); if(!c.ownerAt){c.ownerAt=S.now;S.ownTimes.push(S.now-c.created);} if(o.resolve) closeC(c); }
+  log(`Мениджърът одобри „${o.t}“ → ${o.ok}`,'g'); toast('✔ '+o.ok); renderAll();
+}
+function reject(sid){const s=S.sugg.find(x=>x.id===sid); if(!s)return; s.chosen=-1; log(`Предложението „${s.title}“ е отхвърлено – агентът записва обратната връзка за обучение.`,'a'); renderAll();}
+
+/* ===================== time loop ===================== */
+let timer=null;
+function tick(){
+  const step=1; S.now+=step; checkTimers(); runDue(); renderClock(); renderCases(); renderKPIs();
+  if(S.now>=1395){stop(); log('Край на симулацията. Нощната смяна е поела 23:00.','a');}
+}
+function runDue(){
+  for(const ev of S.events){ if(!ev.done && ev.t<=S.now){ ev.done=true; deliver(ev); } }
+}
+function deliver(ev){
+  addFeed(ev);
+  const res=process(ev); showThink(ev,res);
+  if(res.c) log(`${fmt(ev.t)} ${res.c.id} ${res.c.priority} → ${res.c.owner}`, res.c.priority==='P1'?'w':'');
+  renderAll();
+  if($('#autoPause').checked && res.c && res.c.priority==='P1' && S.playing){ pause(); toast('⏸ Пауза: нов P1 случай – вижте „Мисленето на агента“ и Manager Copilot.'); }
+}
+function checkTimers(){
+  const now=S.now;
+  // shift change
+  const sh=shiftOf(now); if(sh.k!==S.lastShift && (now===900||now===1380)){ const from=S.lastShift; S.lastShift=sh.k; shiftChange(from,sh); }
+  // radar briefs
+  if(now===400) radar('Сутрешна');
+  if(now===870) radar('Следобедна');
+  if(now===1350) radar('Нощна');
+  // commitments
+  for(const c of S.cases){ if(c.status==='done')continue;
+    for(const k of c.commits){ if(k.done||k.deadline==null)continue;
+      if(now===k.deadline-30 && !k.rem){k.rem=true;log(`⏰ Напомняне: „${k.text}“ – срок ${fmt(k.deadline)} → ${c.owner}`,'a');toast('⏰ Напомняне: '+k.text);}
+      if(now===k.deadline && !k.late){k.late=true;S.promises.late++;c.priority='P1';c.notes.push('Просрочено обещание → ескалация');log(`⚠ ПРОСРОЧЕНО: „${k.text}“ → ескалация към ${ROSTER[shiftOf(now).k].DM}`,'w');toast('⚠ Просрочено обещание – ескалация към Duty Manager');}
+    }
+    if(c.deadline!=null && now===c.deadline && !c.commits.length && !c.dlHit && !c.waiting){c.dlHit=true; log(`⚠ Срокът на ${c.id} (${c.title}) изтече – агентът ескалира.`,'w'); c.priority='P1';}
+  }
+  // staff accept on their phones (simulated)
+  const AT={P1:3,P2:7,P3:15,P4:30};
+  for(const c of S.cases){ if(c.status!=='done'&&!c.ownerAt&&now-c.created>=AT[c.priority]){c.ownerAt=now;S.ownTimes.push(now-c.created);log(`📱 ${c.owner} пое ${c.id} от служебния телефон (${now-c.created} мин)`,'g');} }
+  // ack timers
+  for(const hb of S.hand){ if(!hb.ack && !hb.esc && now>=hb.due){hb.esc=true;log(`⚠ Handover към ${hb.to} не е потвърден до ${fmt(hb.due)} → известие до ${hb.sup}`,'w');toast('⚠ Непотвърден handover – ескалация към супервайзора');renderHandover();} }
+}
+function radar(name){
+  const open=S.cases.filter(c=>c.status!=='done');
+  const p1=open.filter(c=>c.priority==='P1').length, prom=open.reduce((a,c)=>a+c.commits.filter(k=>!k.done).length,0);
+  const txt = name==='Сутрешна' ? 'Shift Risk Radar (сутрешна): 1 обещание от нощната смяна в logbook, 1 VIP пристигане, 0 отворени P1. Брифингът е изпратен до всички отдели, включително до хората в почивка.'
+     : `Shift Risk Radar (${name.toLowerCase()} смяна): ${open.length} отворени случая, ${p1} P1, ${prom} неизпълнени обещания${open.some(c=>c.warm)?', има warm handover':''}.`;
+  const ev={t:S.now,ch:'CareLink · брифинг',who:'Агент',text:txt,agent:true}; addFeed(ev); log(txt,'a');
+}
+function shiftChange(fromK,to){
+  const from=SHIFTS.find(s=>s.k===fromK);
+  const open=S.cases.filter(c=>c.status!=='done');
+  const by={}; open.forEach(c=>{ route(c,S.now); const k=c.dept; (by[k]=by[k]||[]).push(c); });
+  Object.entries(by).forEach(([d,list])=>{ S.hand.push({id:'H'+S.hand.length,from:from.n,to:ROSTER[to.k][d],dept:d,shift:to.n,list:list.map(c=>c.id),at:S.now,due:S.now+15,sup:ROSTER[to.k].DM,ack:false}); S.acks.tot++; });
+  log(`🔁 Смяна ${from.n} → ${to.n}: генерирани ${Object.keys(by).length} ролеви handover-а за ${open.length} отворени случая.`,'a');
+  addFeed({t:S.now,ch:'CareLink · handover',who:'Агент',text:`Смяна ${from.n} → ${to.n}. ${open.length} отворени случая са предадени по роли. Нужно е „Приемам“ до ${fmt(S.now+15)}.`,agent:true});
+  renderAll(); openTab('handover');
+  if($('#autoPause').checked && S.playing){pause();toast('⏸ Смяна на смените – приемете handover-ите (таб „Handover“).');}
+}
+function ackHand(id){const h=S.hand.find(x=>x.id===id); if(!h||h.ack)return; h.ack=true; h.ackAt=S.now; if(S.now<=h.due) S.acks.ok++; log(`✔ ${h.to} прие handover (${h.list.length} случая) в ${fmt(S.now)}`,'g'); renderAll();}
+
+/* ===================== UI ===================== */
+function addFeed(ev){
+  const f=$('#feed'); if(f.querySelector('.empty')) f.innerHTML='';
+  const d=document.createElement('div'); d.className='ev'+(ev.agent?' agent':''); d.dataset.t=ev.t;
+  d.innerHTML=`<div class="meta"><span class="ch">${esc(ev.ch)}</span><span>${fmt(ev.t)} · ${esc(ev.who)}</span></div><p>${esc(ev.text)}</p>`;
+  f.prepend(d); $('#evCount').textContent=f.querySelectorAll('.ev').length+' съобщения';
+}
+function showThink(ev,res){
+  $('#thinkFor').textContent=fmt(ev.t)+' · '+ev.ch;
+  const box=$('#think'); box.innerHTML=res.steps.map((s,i)=>`<div class="step" data-i="${i}"><div class="n">${i+1}</div><div><b>${s.n}</b><div class="d">${s.d}</div>${s.why?`<div class="why">${s.why}</div>`:''}</div></div>`).join('');
+  [...box.children].forEach((el,i)=>setTimeout(()=>el.classList.add('on'),120+i*260/(+$('#speed').value)));
+}
+function renderClock(){ $('#clock').textContent=fmt(S.now); const sh=shiftOf(S.now); $('#shiftBadge').textContent=sh.n+' смяна ('+fmt(sh.s)+'–'+fmt(sh.e)+')'; }
+function dueTxt(c){ if(c.deadline==null) return ''; const d=c.deadline-S.now; if(c.status==='done') return `срок ${fmt(c.deadline)}`;
+  if(c.waiting) return `<span class="due" style="color:var(--green)">ETA ${fmt(c.deadline)} · стаята е готова</span>`;
+  if(d<0) return `<span class="due late">просрочено с ${-d} мин</span>`; const cls=d<=30?'soon':''; return `<span class="due ${cls}">${fmt(c.deadline)}${c.deadline>=1440?' утре':''} · след ${d>=60?Math.floor(d/60)+' ч '+(d%60)+' мин':d+' мин'}</span>`; }
+function renderCases(){
+  const box=$('#cases'); const f=S.filter; const order={P1:0,P2:1,P3:2,P4:3};
+  let list=S.cases.slice().sort((a,b)=>(a.status==='done')-(b.status==='done')||order[a.priority]-order[b.priority]||((a.deadline??9e9)-(b.deadline??9e9)));
+  if(f==='P1'||f==='P2') list=list.filter(c=>c.priority===f&&c.status!=='done'); if(f==='open') list=list.filter(c=>c.status!=='done'); if(f==='done') list=list.filter(c=>c.status==='done');
+  if(!list.length){box.innerHTML='<div class="empty">Няма случаи за този филтър.</div>';return;}
+  box.innerHTML=list.map(c=>`<div class="case ${c.status==='done'?'done':c.priority}">
+    <div class="top"><div><div class="t">${esc(c.title)}</div><div class="info">${c.id} · ${c.room?'стая '+c.room+' · ':''}${esc(c.guest)} · ${DEPTN[c.dept]}</div></div><span class="pb ${c.status==='done'?'done':c.priority}">${c.status==='done'?'ЗАТВОРЕН':c.priority}</span></div>
+    <div class="info">👤 <b>${esc(c.owner||'—')}</b> · ${c.shift?c.shift.n+' смяна':''} ${c.deadline!=null?' · ⏱ '+dueTxt(c):''}</div>
+    ${c.conflict?`<div class="info">${c.conflictResolved?'✅':'⚠️'} ${esc(c.conflict)}</div>`:''}
+    ${c.commits.map(k=>`<div class="info">${k.done?'✅':'🤝'} ${esc(k.text)}</div>`).join('')}
+    ${c.notes.slice(-2).map(n=>`<div class="info" style="color:var(--muted)">• ${esc(n)}</div>`).join('')}
+    <div class="info" style="color:var(--muted)">Източници: ${[...new Set(c.sources.map(s=>s.ch))].map(esc).join(' · ')}</div>
+    ${c.status!=='done'?`<div class="btns"><button class="act sec" onclick="takeCase('${c.id}')" ${c.ownerAt?'disabled':''}>${c.ownerAt?'Поет':'Поемам'}</button><button class="act ok" onclick="doneCase('${c.id}')">Изпълнено</button><button class="act sec" onclick="showSources('${c.id}')">Хронология</button></div>`:`<div class="btns"><button class="act sec" onclick="showSources('${c.id}')">Хронология</button></div>`}
+  </div>`).join('');
+}
+function closeC(c){c.status='done'; c.closed=S.now; c.commits.forEach(k=>{ if(!k.done){k.done=true; if(!k.late) S.promises.ok++;} });}
+function takeCase(id){const c=S.cases.find(x=>x.id===id); if(!c||c.ownerAt)return; c.ownerAt=S.now; S.ownTimes.push(S.now-c.created); log(`${c.owner} пое ${c.id} в ${fmt(S.now)}`,'g'); renderAll();}
+function doneCase(id){const c=S.cases.find(x=>x.id===id); if(!c)return; if(!c.ownerAt){c.ownerAt=S.now;S.ownTimes.push(S.now-c.created);} closeC(c); log(`✔ ${c.id} изпълнен в ${fmt(S.now)}. Агентът проверява: гостът информиран ли е? → напомняне към ${c.relOwner||c.owner}.`,'g'); renderAll();}
+function showSources(id){const c=S.cases.find(x=>x.id===id); if(!c)return;
+  $('#thinkFor').textContent='Хронология на '+c.id;
+  $('#think').innerHTML=`<div class="step on"><div class="n">⌚</div><div><b>Guest Journey Timeline – ${esc(c.title)}</b><div class="why">Всяко поле има източник и час. Непотвърденото се показва като непотвърдено.</div></div></div>`+
+   c.sources.map(s=>`<div class="step on"><div class="n">${fmt(s.t).slice(0,2)}</div><div><b>${fmt(s.t)} · ${esc(s.ch)}</b><div class="d">${esc(s.text)}</div><div class="why">${esc(s.who)}</div></div></div>`).join('')+
+   c.notes.map(n=>`<div class="step on"><div class="n">•</div><div class="d">${esc(n)}</div></div>`).join('');
+}
+function renderKPIs(){
+  const open=S.cases.filter(c=>c.status!=='done');
+  $('#kOpen').textContent=open.length; $('#kOpenSub').textContent=S.cases.length?`${S.cases.length-open.length} затворени`:'';
+  $('#kP1').textContent=open.filter(c=>c.priority==='P1').length;
+  const allC=S.cases.reduce((a,c)=>a+c.commits.length,0); const ok=S.promises.ok, late=S.promises.late;
+  $('#kProm').textContent=(ok+late)?Math.round(ok/(ok+late)*100)+'%':'–'; $('#kPromSub').textContent=`${ok} в срок · ${late} просрочени · ${allC} общо`;
+  $('#kOwn').textContent=S.ownTimes.length?Math.round(S.ownTimes.reduce((a,b)=>a+b,0)/S.ownTimes.length):'–';
+  $('#kConf').textContent=S.conflicts;
+  $('#kAck').textContent=S.acks.tot?Math.round(S.acks.ok/S.acks.tot*100)+'%':'–'; $('#kAckSub').textContent=S.acks.tot?`${S.acks.ok}/${S.acks.tot} до 15 мин`:'чака 15:00';
+}
+function renderCopilot(){
+  const box=$('#copilot'); S.sugg.forEach(s=>{const c=S.cases.find(x=>x.id===s.caseId); if(s.chosen==null&&c&&c.status==='done'&&s.id!=='anniv') s.chosen=-2;}); const pend=S.sugg.filter(s=>s.chosen==null).length; $('#bCop').textContent=pend;
+  if(!S.sugg.length){return;}
+  box.innerHTML=S.sugg.map(s=>`<div class="sugg"><h4>${esc(s.title)} <span class="chip">${s.caseId}</span> ${s.chosen==null?'<span class="chip amber">чака решение</span>':s.chosen===-2?'<span class="chip green">решено от екипа преди одобрение</span>':s.chosen<0?'<span class="chip">отхвърлено</span>':'<span class="chip green">одобрено</span>'}</h4><div class="why">${esc(s.ctx)}</div>
+   <div class="opts">${s.opts.map((o,i)=>`<div class="opt ${s.chosen===i?'chosen':''}"><b>${esc(o.t)}</b><span>${esc(o.d)}</span><span class="sop">📘 ${esc(o.sop)}</span>${s.chosen==null?`<button class="act" onclick="choose('${s.id}',${i})">Одобрявам</button>`:''}</div>`).join('')}</div>
+   ${s.chosen==null?`<div style="margin-top:6px"><button class="act sec" onclick="reject('${s.id}')">Нито едно – ще реша сам</button></div>`:''}</div>`).join('')+
+   '<div class="notice">Агентът само предлага. Компенсации, смяна на стая и записи в профила се одобряват от човек в рамките на правомощията му.</div>';
+}
+function renderHandover(){
+  const box=$('#handover'); const pend=S.hand.filter(h=>!h.ack).length; $('#bHo').textContent=pend;
+  if(!S.hand.length) return;
+  box.innerHTML='<div class="ho">'+S.hand.slice().reverse().map(h=>{const cs=h.list.map(id=>S.cases.find(c=>c.id===id)).filter(Boolean);
+   return `<div class="hocard ${h.ack?'ack':''}"><h4>${esc(DEPTN[h.dept])} → ${esc(h.to)}</h4><div class="why">${esc(h.from)} → ${esc(h.shift)} смяна · генериран ${fmt(h.at)} · потвърждение до ${fmt(h.due)}</div>
+   <ul style="padding-left:18px;margin:6px 0">${cs.map(c=>`<li><span class="pb ${c.status==='done'?'done':c.priority}">${c.status==='done'?'✓':c.priority}</span> <b>${esc(c.title)}</b><br><span class="why">Потвърдено: ${esc(c.sources.length+' източника')}. ${c.conflict&&!c.conflictResolved?'Непотвърдено/конфликт: '+esc(c.conflict)+' ':''}Следващо действие${c.deadline!=null?' до '+fmt(c.deadline):''}: ${c.commits.filter(k=>!k.done).map(k=>esc(k.text)).join('; ')||'проследи и затвори'}. ${c.warm?'🤝 warm handover':''}</span></li>`).join('')}</ul>
+   ${h.ack?`<span class="chip green">Прието ${fmt(h.ackAt)}${h.ackAt>h.due?' (със закъснение)':''}</span>`:`<button class="act ok" onclick="ackHand('${h.id}')">Приемам</button> ${h.esc?'<span class="chip red">ескалирано</span>':''}`}</div>`}).join('')+'</div>';
+}
+function renderMemory(){
+  $('#bMem').textContent=S.memory.filter(m=>m.status==='чака съгласие').length;
+  if(!S.memory.length) return;
+  $('#memory').innerHTML=`<table class="mem"><tr><th>Гост / стая</th><th>Научено</th><th>Източник</th><th>Статус</th><th></th></tr>${S.memory.map((m,i)=>`<tr><td>${esc(m.guest)}<br><span class="why">стая ${m.room}</span></td><td>${esc(m.item)}</td><td>${esc(m.src)} · ${fmt(m.t)}</td><td>${m.status==='записано'?'<span class="chip green">записано в профила</span>':m.status==='отказано'?'<span class="chip">не се записва</span>':'<span class="chip amber">чака съгласие</span>'}</td><td>${m.status==='чака съгласие'?`<button class="act ok" onclick="mem(${i},1)">Гостът е съгласен</button> <button class="act sec" onclick="mem(${i},0)">Отказ</button>`:''}</td></tr>`).join('')}</table>
+  <div class="notice">Здравните данни (алергии) са специална категория по GDPR. Записват се само с изрично съгласие и са видими само за ролите, които ги използват. При следващо пристигане агентът включва записаното в pre-arrival брифинга.</div>`;
+}
+function mem(i,y){S.memory[i].status=y?'записано':'отказано'; log(y?`🧠 Профилът е обновен: ${S.memory[i].item}`:`Гостът отказа запис – информацията остава само за текущия престой.`,y?'g':'a'); renderMemory();}
+function renderPatterns(){
+  const eng=S.cases.filter(c=>c.dept==='ENG').length;
+  const h812=(S.history['812']||[]).length+(S.cases.some(c=>c.room==='812')?1:0);
+  $('#patterns').innerHTML=`<div class="ho">
+   <div class="hocard"><h4>Повтарящ се дефект</h4><b>Стая 812 – климатик: ${h812} сигнала за 14 дни</b><div class="why">${(S.history['812']||[]).map(x=>esc(x.d+': '+x.t)).join('<br>')}</div><div style="margin-top:6px">Препоръка: смяна на компресора вместо 4-ти рестарт. Предотвратява ≈ 2–3 оплаквания и 1–2 OOO нощувки на тримесечие.</div></div>
+   <div class="hocard"><h4>Откъде идва информацията днес</h4>${channelStats()}</div>
+   <div class="hocard"><h4>Къде се губи времето</h4>Обещания, дадени устно или в logbook: <b>${S.cases.filter(c=>c.sources.some(s=>/Logbook|Радио/.test(s.ch))).length}</b> случая.<br>Конфликти между системите: <b>${S.conflicts}</b>.<br>Engineering случаи днес: <b>${eng}</b>.<div class="why" style="margin-top:6px">Седмичният доклад до GM обобщава тенденциите по отдели, етажи и оборудване. Използва само агрегирани данни и не оценява служители.</div></div></div>`;
+}
+function channelStats(){const m={}; S.cases.forEach(c=>c.sources.forEach(s=>{const k=s.ch.split(' –')[0].split(' (')[0];m[k]=(m[k]||0)+1;}));
+  const e=Object.entries(m).sort((a,b)=>b[1]-a[1]); if(!e.length) return '<span class="why">Още няма данни.</span>'; const max=e[0][1];
+  return e.map(([k,v])=>`<div style="display:flex;align-items:center;gap:6px;margin:3px 0"><span style="width:130px;font-size:12px">${esc(k)}</span><span style="height:8px;border-radius:5px;background:#547b91;width:${v/max*140}px"></span><b>${v}</b></div>`).join('')+'<div class="why">Повечето сигнали не идват от PMS. Затова агентът слуша всички канали.</div>';}
+function log(t,cls=''){S.log.push({t:S.now,x:t,c:cls}); const l=$('#log'); l.innerHTML=S.log.slice().reverse().map(e=>`<div class="${e.c}">[${fmt(e.t)}] ${esc(e.x)}</div>`).join('');}
+function renderAll(){renderCases();renderKPIs();renderCopilot();renderHandover();renderMemory();renderPatterns();}
+function toast(t){const el=$('#toast'); el.textContent=t; el.classList.add('show'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'),3200);}
+function openTab(p){$$('.tab').forEach(b=>b.classList.toggle('on',b.dataset.p===p)); $$('.panel').forEach(x=>x.classList.toggle('on',x.id==='p-'+p));}
+
+/* ===================== controls ===================== */
+function play(){ if(S.now>=1395) return; S.playing=true; $('#playBtn').textContent='⏸ Пауза'; clearInterval(timer); timer=setInterval(tick, 160/(+$('#speed').value)); }
+function pause(){ S.playing=false; $('#playBtn').textContent='▶ Продължи'; clearInterval(timer); }
+function stop(){ pause(); $('#playBtn').textContent='✓ Край'; }
+$('#playBtn').onclick=()=>S.playing?pause():play();
+$('#speed').onchange=()=>{ if(S.playing) play(); };
+$('#nextBtn').onclick=()=>{ const nx=S.events.find(e=>!e.done); const target=nx?nx.t:1395; while(S.now<target){ S.now++; checkTimers(); } runDue(); renderClock(); renderAll(); };
+$('#resetBtn').onclick=()=>{ pause(); initState(); $('#feed').innerHTML='<div class="empty">Натиснете „Старт“. Смяната започва в 06:25.</div>'; $('#think').innerHTML='<div class="empty">Тук ще видите стъпките на агента.</div>'; $('#thinkFor').textContent='чака събитие'; $('#copilot').innerHTML='<div class="empty">Агентът ще предлага варианти при P1/P2.</div>'; $('#handover').innerHTML='<div class="empty">Handover се генерира в 15:00 и 23:00.</div>'; $('#memory').innerHTML='<div class="empty">Още няма научени предпочитания.</div>'; $('#log').innerHTML=''; $('#evCount').textContent='0 съобщения'; $('#playBtn').textContent='▶ Старт'; renderClock(); renderAll(); };
+$('#filters').onclick=e=>{const b=e.target.closest('button'); if(!b)return; S.filter=b.dataset.f; $$('#filters button').forEach(x=>x.classList.toggle('on',x===b)); renderCases();};
+$$('.tab').forEach(b=>b.onclick=()=>openTab(b.dataset.p));
+$$('[data-ex]').forEach(b=>b.onclick=()=>{$('#cText').value=b.dataset.ex;});
+$('#cSend').onclick=()=>{ const text=$('#cText').value.trim(); if(!text) return; const ch=$('#cChan').value;
+  const ev={t:S.now,ch,who:'Вие (демо)',text}; addFeed(ev); const res=process(ev); showThink(ev,res); if(res.c) log(`${fmt(S.now)} (ръчно) ${res.c.id} ${res.c.priority} → ${res.c.owner}`, res.c.priority==='P1'?'w':''); renderAll(); };
+$('#hoNow').onclick=()=>{ const cur=shiftOf(S.now); shiftChange(cur.k,nextShift(cur)); };
+
+initState(); renderClock(); renderAll();
+</script></body></html>
