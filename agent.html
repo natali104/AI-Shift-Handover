@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CareLink — AI agent for continuity of care (live demo)</title>
+<meta name="description" content="Simulated hotel shift: CareLink listens to staff channels, structures information, prioritises cases, routes follow-ups to the right shift and suggests decisions to the manager.">
+<link rel="stylesheet" href="assets/css/theme.css">
+<link rel="stylesheet" href="assets/css/agent.css">
+</head>
+<body>
+<header>
+  <div class="brand"><small>HYATT • INTELLIGENCE HUB</small><b>CareLink — AI agent</b><span>Continuity of care across people, shifts and channels</span></div>
+  <div class="clock">
+    <div><div class="time" id="clock" aria-live="off">06:25</div><div class="sub">Simulated shift · sample data</div></div>
+    <span class="shift" id="shiftBadge"></span>
+    <div class="ctrl">
+      <button class="primary" id="playBtn">▶ Start</button>
+      <button id="nextBtn" title="Jump to the next event">⏭ Next event</button>
+      <select id="speed" aria-label="Simulation speed"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option><option value="8">8×</option></select>
+      <label><input type="checkbox" id="autoPause" checked> pause on P1 and shift change</label>
+      <button id="resetBtn">↺ Reset</button>
+    </div>
+  </div>
+</header>
+
+<div class="intro">
+  <p><b>How to use:</b> press <b>Start</b>. Messages from different channels (PMS, chat groups, radio, logbook, email, voice, guest app) appear on the left. The middle column shows how the agent "thinks"; the right column shows live cases with priority, owner and the shift that follows up. Below: <b>Manager Copilot</b>, <b>handover</b>, guest memory and trends. You can also type your own message (English or Bulgarian).</p>
+  <span class="chip gold">Rule-based simulation · no real data</span>
+</div>
+
+<section class="kpis" aria-label="Key metrics">
+  <div class="kpi"><small>Open cases</small><strong id="kOpen">0</strong> <em id="kOpenSub"></em></div>
+  <div class="kpi"><small>Active P1</small><strong id="kP1">0</strong> <em>owner &lt; 5 min</em></div>
+  <div class="kpi"><small>Promises kept on time</small><strong id="kProm">–</strong> <em id="kPromSub"></em></div>
+  <div class="kpi"><small>Avg. time to owner</small><strong id="kOwn">–</strong> <em>minutes</em></div>
+  <div class="kpi"><small>Conflicts caught in time</small><strong id="kConf">0</strong> <em>status ≠ reality</em></div>
+  <div class="kpi"><small>Handovers acknowledged</small><strong id="kAck">–</strong> <em id="kAckSub"></em></div>
+</section>
+
+<main>
+  <section class="col" aria-label="Incoming channels">
+    <h2>1 · Incoming channels <small id="evCount">0 messages</small></h2>
+    <div class="scroll" id="feed"><div class="empty">Press "Start". The shift begins at 06:25.</div></div>
+    <div class="composer">
+      <b class="composer-title">Try it yourself – send a message to the agent</b>
+      <select id="cChan" aria-label="Channel">
+        <option>Staff chat – Front Office</option><option>Staff chat – Housekeeping</option><option>Staff chat – Engineering</option><option>Staff chat – F&amp;B</option><option>Radio (transcript)</option><option>Voice note</option><option>Guest app</option><option>Email</option>
+      </select>
+      <textarea id="cText" aria-label="Message text">The guest in 421 is celebrating a birthday, I promised him a cake in the room by 20:00.</textarea>
+      <div class="row">
+        <button class="act" id="cSend">Send to agent</button>
+        <button class="act sec" data-ex="Room 309 guest says the shower is leaking again, very unhappy.">Complaint</button>
+        <button class="act sec" data-ex="Guest in 1210 is allergic to gluten, breakfast in the room tomorrow at 07:00.">Allergy</button>
+        <button class="act sec" data-ex="Гостът от 516 се оплака, че климатикът пак шуми. Обещах обаждане до 21:00.">Bulgarian</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="col" aria-label="Agent reasoning">
+    <h2>2 · Agent reasoning <small id="thinkFor">waiting for an event</small></h2>
+    <div class="scroll" id="think"><div class="empty">You will see the steps here: observe → extract → link → prioritise → route → act.</div></div>
+  </section>
+
+  <section class="col cases" aria-label="Cases">
+    <h2>3 · Live cases
+      <span class="filters" id="filters" role="group" aria-label="Case filter"><button class="on" data-f="all">All</button><button data-f="P1">P1</button><button data-f="P2">P2</button><button data-f="open">Open</button><button data-f="done">Closed</button></span></h2>
+    <div class="scroll" id="cases"><div class="empty">No cases yet.</div></div>
+  </section>
+</main>
+
+<section class="bottom">
+  <div class="tabs" role="tablist">
+    <button class="tab on" data-p="copilot">Manager Copilot <span class="badge" id="bCop">0</span></button>
+    <button class="tab" data-p="handover">Shift handover <span class="badge" id="bHo">0</span></button>
+    <button class="tab" data-p="memory">Guest memory <span class="badge" id="bMem">0</span></button>
+    <button class="tab" data-p="patterns">Trends</button>
+    <button class="tab" data-p="log">Agent log</button>
+    <button class="tab" data-p="rules">Rules</button>
+  </div>
+  <div class="panel on" id="p-copilot"><div id="copilot"><div class="empty">The agent suggests decision options for P1/P2 cases. The manager approves — the agent never acts on its own.</div></div></div>
+  <div class="panel" id="p-handover"><div id="handover"><div class="empty">A handover is generated automatically at 15:00 and 23:00. The receiving shift must press "Accept" within 15 minutes, otherwise the agent escalates.</div></div>
+    <div class="row top-gap"><button class="act sec" id="hoNow">Generate handover now (preview)</button></div></div>
+  <div class="panel" id="p-memory"><div id="memory"><div class="empty">Preferences, allergies and occasions learned from every channel. Stored in the guest profile only with the guest's consent.</div></div></div>
+  <div class="panel" id="p-patterns"><div id="patterns"></div></div>
+  <div class="panel" id="p-log"><div class="log" id="log"></div></div>
+  <div class="panel" id="p-rules">
+    <div class="ho">
+      <div class="hocard"><h4>Priority</h4>Score = impact (1–5) × urgency (1–5) + modifiers: VIP/loyalty +3, occasion +2, repeat problem +4, public risk +3, status conflict +4. <b>Safety/allergy = always P1.</b><br><span class="chip red">P1 ≥ 20</span><span class="chip amber">P2 ≥ 12</span><span class="chip">P3 – active request</span><span class="chip green">P4 – watch</span></div>
+      <div class="hocard"><h4>Which shift follows up</h4><ol><li>The deadline decides (shift of the deadline, −30 min buffer).</li><li>"Hot border": deadline within 45 min after the shift → warm handover.</li><li>At night Engineering = 1 technician → non-urgent work goes to the morning.</li><li>Compensation above the limit → Duty Manager.</li><li>Whoever promised stays the voice to the guest.</li><li>No "Accept" within 15 min → escalation.</li></ol></div>
+      <div class="hocard"><h4>Autonomy boundaries</h4>The agent <b>does by itself</b>: structure, prioritise, remind, escalate, draft.<br>The agent <b>suggests</b>: decisions, compensation, profile entries.<br>The agent <b>never</b>: changes reservations, payments, medical or disciplinary decisions, staff evaluation.</div>
+    </div>
+  </div>
+</section>
+<footer>Conceptual academic prototype. All names, rooms and messages are fictional. No connection to real systems, data or employees of Hyatt. The "AI" logic is simulated with rules to demonstrate the agent's behaviour.</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/js/engine/shifts.js"></script>
+<script src="assets/js/engine/nlp.js"></script>
+<script src="assets/js/engine/scoring.js"></script>
+<script src="assets/js/engine/scenario.js"></script>
+<script src="assets/js/engine/agent.js"></script>
+<script src="assets/js/agent/ui.js"></script>
+</body>
+</html>

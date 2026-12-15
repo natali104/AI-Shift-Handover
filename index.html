@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hyatt Intelligence Hub — interactive demo</title>
+<meta name="description" content="AI platform for shift coordination and guest-journey continuity in hotels, with the CareLink agent, role-based handover, AI extraction and an ROI calculator.">
+<link rel="stylesheet" href="assets/css/theme.css">
+<link rel="stylesheet" href="assets/css/hub.css">
+</head>
+<body>
+<header>
+  <div class="head">
+    <div><div class="brand">HYATT • OPERATIONAL INTELLIGENCE</div><h1>Hyatt Intelligence Hub</h1><p>AI coordination of shifts and continuity of the guest experience</p></div>
+    <div class="hright">
+      <div><div class="clock" id="clock">--:--</div><div class="shift-lbl" id="shiftLbl"></div></div>
+      <span class="demo-tag">CONCEPT • SAMPLE DATA</span>
+      <button class="agent" data-open-agent>▶ CareLink agent demo</button>
+    </div>
+  </div>
+</header>
+
+<main class="shell">
+<nav class="tabs" role="tablist" aria-label="Demo sections">
+  <button class="tab active" data-tab="overview">Shift dashboard</button>
+  <button class="tab" data-tab="cases">Live cases</button>
+  <button class="tab" data-tab="handover">AI handover</button>
+  <button class="tab" data-tab="extract">AI extraction</button>
+  <button class="tab" data-tab="insights">Insights</button>
+  <button class="tab" data-tab="roi">ROI calculator</button>
+  <button class="tab tab-agent" data-tab="agent">★ CareLink agent (live)</button>
+</nav>
+
+<section class="panel active" id="overview">
+  <div class="grid">
+    <div class="card kpi"><small>Open operational cases</small><strong id="kOpen">0</strong><span id="kOpenSub"></span></div>
+    <div class="card kpi"><small>Cases with a clear owner</small><strong id="kOwner">0%</strong><span id="kOwnerSub"></span></div>
+    <div class="card kpi"><small>Open promises to guests</small><strong id="kProm">0</strong><span id="kPromSub"></span></div>
+    <div class="card kpi"><small>Handover readiness</small><strong id="kReady">0%</strong><span id="kReadySub"></span></div>
+  </div>
+  <div class="section-title"><h2>Shift overview</h2><span class="muted">Illustrative hotel · data updates as you act</span></div>
+  <div class="split">
+    <div class="card"><h3>Cases that need attention</h3><div id="attention"></div></div>
+    <div class="card"><h3>AI shift briefing</h3><p id="briefIntro"></p><ol id="brief"></ol><div class="notice">AI only recommends. The responsible employee confirms status and ownership.</div></div>
+  </div>
+</section>
+
+<section class="panel" id="cases">
+  <div class="section-title"><h2>Operational case board</h2>
+    <div class="filters"><select id="fDept" aria-label="Department"><option value="">All departments</option></select><select id="fPri" aria-label="Priority"><option value="">All priorities</option><option>P1</option><option>P2</option><option>P3</option></select><select id="fStat" aria-label="Status"><option value="open">Open</option><option value="">All</option><option value="done">Closed</option></select></div></div>
+  <div class="card" id="caseBoard"></div>
+  <div class="notice">In production, case status is synchronised with approved source systems (PMS, task systems). Here, changes are local and for demonstration only.</div>
+</section>
+
+<section class="panel" id="handover">
+  <div class="section-title"><h2>Role-based AI handover</h2><span class="muted">One case · a different operational view per role</span></div>
+  <div class="card">
+    <div class="row">
+      <div class="grow"><label for="hoCase">Case</label><select id="hoCase"></select></div>
+      <div class="grow"><label for="role">Receiving role</label><select id="role"><option>Front Office</option><option>Guest Relations</option><option>Housekeeping</option><option>Engineering</option><option>F&amp;B</option><option>Duty Manager</option></select></div>
+    </div>
+    <div class="hand" id="roleOutput"></div>
+    <div class="row top-gap"><button class="action" id="ackBtn">Accept handover</button><span class="muted" id="ackInfo"></span></div>
+    <div class="notice">A handover contains confirmed facts, unconfirmed items, the owner and the next action. Unconfirmed information is flagged and never silently turned into fact.</div>
+  </div>
+</section>
+
+<section class="panel" id="extract">
+  <div class="section-title"><h2>AI extraction from free text</h2><span class="muted">Note, chat, logbook or dictation — English or Bulgarian</span></div>
+  <div class="split">
+    <div class="card"><h3>Unstructured input</h3>
+      <label for="note">Shift note</label>
+      <textarea id="note">VIP guest arriving at 16:30, room 1102. Guest Relations sent the special amenity request to Housekeeping. Room readiness is not confirmed yet. Please ask Housekeeping to confirm before arrival and brief the next shift.</textarea>
+      <div class="row top-gap"><button class="action" id="exBtn">Extract structured record</button><button class="action secondary" data-ex="voice">Voice note</button><button class="action secondary" data-ex="allergy">Allergy</button><button class="action secondary" data-ex="bg">Bulgarian</button></div>
+    </div>
+    <div class="card"><h3>What the AI can extract</h3><div class="fieldgrid">
+      <div class="field"><small>Entity</small><b>Guest / case / room</b></div><div class="field"><small>Intent</small><b>Request / complaint / follow-up</b></div>
+      <div class="field"><small>Ownership</small><b>Department / assignee</b></div><div class="field"><small>Time</small><b>ETA / deadline / SLA</b></div>
+      <div class="field"><small>Commitment</small><b>What was promised</b></div><div class="field"><small>Evidence</small><b>Source + timestamp</b></div></div></div>
+  </div>
+  <div class="card result" id="extractResult"><h3>Suggested structured record</h3><div class="fieldgrid" id="fields"></div><div class="notice" id="confidence"></div>
+    <div class="row top-gap"><button class="action" id="approveBtn">Review &amp; create case</button><button class="action secondary" id="discardBtn">Discard</button></div></div>
+  <div class="steps"><div class="step"><strong>01 · CAPTURE</strong>Excel, notes, photo, voice, email, chat, approved system events.</div><div class="step"><strong>02 · EXTRACT</strong>OCR, speech-to-text, entities, intent, times, commitments.</div><div class="step"><strong>03 · VALIDATE</strong>Source, confidence, duplicates, conflicts.</div><div class="step"><strong>04 · ACT</strong>Human approval, owner, task, handover, audit trail.</div></div>
+</section>
+
+<section class="panel" id="insights">
+  <div class="section-title"><h2>Operational intelligence</h2><span class="muted">Signals computed from the current cases</span></div>
+  <div class="grid" id="sig"></div>
+  <div class="card top-gap-lg"><h3>Where information comes from (today)</h3><div id="channels"></div><p class="muted">Much of the information does not come from the PMS but from verbal agreements, radio and chat groups. That is why the CareLink agent listens to all approved channels.</p></div>
+  <div class="card top-gap-lg"><h3>CareLink agent modules</h3>
+    <ul><li><b>Commitment Tracker:</b> detects promises and follow-up deadlines in messages.</li><li><b>Conflict Detector:</b> flags inconsistent statuses across sources.</li><li><b>Follow-up Router:</b> decides which role and which shift performs the next action.</li><li><b>Manager Copilot:</b> suggests decision options with SOP reference and cost cap.</li><li><b>Guest Memory:</b> remembers preferences and occasions (with consent).</li><li><b>Shift Risk Radar:</b> shows the cases most likely to be lost at handover.</li></ul>
+    <button class="agent" data-open-agent>▶ See the agent in action</button></div>
+</section>
+
+<section class="panel" id="roi">
+  <div class="section-title"><h2>ROI calculator — pilot hotel</h2><span class="muted">Five value drivers · 3 years · illustrative assumptions (docs/FINANCIAL_MODEL.md)</span></div>
+  <div class="calc">
+    <div class="card"><h3>Assumptions</h3>
+      <div class="slider"><div><span>Minutes saved per employee per shift</span><b id="vMin"></b></div><input type="range" id="sMin" min="0" max="30" value="15"></div>
+      <div class="slider"><div><span>Share of saved time actually used</span><b id="vReal"></b></div><input type="range" id="sReal" min="20" max="90" step="5" value="60"></div>
+      <div class="slider"><div><span>Service failures prevented</span><b id="vPrev"></b></div><input type="range" id="sPrev" min="0" max="70" step="5" value="35"></div>
+      <div class="slider"><div><span>Out-of-order nights avoided per year</span><b id="vOoo"></b></div><input type="range" id="sOoo" min="0" max="60" value="25"></div>
+      <div class="slider"><div><span>New hires per year (onboarding)</span><b id="vHire"></b></div><input type="range" id="sHire" min="0" max="40" value="20"></div>
+      <div class="slider"><div><span>Loyal guests retained per year</span><b id="vLoy"></b></div><input type="range" id="sLoy" min="0" max="15" value="0"></div>
+      <div class="row"><button class="action secondary" data-sc="conservative">Conservative</button><button class="action secondary" data-sc="base">Base</button><button class="action secondary" data-sc="optimistic">Optimistic</button>
+        <label class="check"><input type="checkbox" id="wave2"> Wave-2 hotel</label></div>
+      <p class="muted small">Fixed: 300 rooms, 75% occupancy, ADR €180, 50 users, 230 shifts/yr, €18/h, 246 incidents/yr from lost information × €75, ramp 50/85/100% (wave 2: 70/95/100%).</p></div>
+    <div class="card"><h3>Result</h3>
+      <div class="row big-row"><div><small class="muted">3-year ROI</small><div class="big" id="rROI"></div></div><div><small class="muted">Net effect</small><div class="big mid" id="rNet"></div></div><div><small class="muted">Payback</small><div class="big mid" id="rPB"></div></div></div>
+      <table><thead><tr><th>Driver (full year)</th><th class="n">€</th></tr></thead><tbody id="rTbl"></tbody></table>
+      <div class="notice" id="rNote"></div></div>
+  </div>
+</section>
+
+<section class="panel" id="agent">
+  <div class="section-title"><h2>CareLink agent — simulated shift in real time</h2><a class="muted" href="agent.html" target="_blank" rel="noopener">Open full screen ↗</a></div>
+  <iframe id="agentFrame" title="CareLink agent live demo" loading="lazy"></iframe>
+</section>
+</main>
+<footer>Conceptual academic prototype. No real data, systems or employees of Hyatt. AI-generated fields require human validation; access, retention, security and integrations would require formal approval.</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/js/engine/roi.js"></script>
+<script src="assets/js/hub/main.js"></script>
+</body>
+</html>
