@@ -44,7 +44,7 @@ Guiding principles: **zero extra input** for staff · **never invent a status** 
 * **Manager Copilot** options with SOP reference and cost cap that the manager approves;
 * automatic **handover at 15:00 and 23:00** with an *Accept* button and escalation after 15 minutes;
 * guest memory with consent, recurring-defect detection, and an agent log;
-* a free-text box: send your own message in **English or Bulgarian** and see how it is structured.
+* a free-text box: send your own message and see how it is structured.
 
 ![Shift handover](docs/images/agent-handover.png)
 

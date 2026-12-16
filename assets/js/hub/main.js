@@ -123,7 +123,7 @@
   const SAMPLES = {
     voice: 'Voice note: At 15:00 Engineering said the A/C repair in room 812 is still in progress. We promised the guest a call by 15:30. Please make sure the next shift follows up.',
     allergy: 'The waiter said the guest in 714 is allergic to nuts. Breakfast in the room is ordered for tomorrow at 08:15.',
-    bg: 'Гласова бележка: Гостът от стая 309 се оплака отново, че душът тече. Обещахме обаждане до 18:00. Моля нощната смяна да направи follow-up.',
+    repeat: 'Voice note: The guest in room 309 complained again that the shower is leaking. We promised a call by 18:00. Please ask the night shift to follow up.',
   };
   $$('[data-ex]').forEach(b => b.onclick = () => { $('#note').value = SAMPLES[b.dataset.ex]; });
   let last = null;
